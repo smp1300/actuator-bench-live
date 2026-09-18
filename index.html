@@ -1,0 +1,303 @@
+<title>Actuator Endurance</title>
+<meta http-equiv="refresh" content="300">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --sunk:#f5f7f9; --line:#dbe0e6; --hair:#e8ecf0;
+  --txt:#101821; --dim:#5a6674; --muted:#8a949f;
+  --ext:#2a78d6; --ret:#eb6834;
+  --good:#0a8a0a; --warn:#a97400; --crit:#c23434;
+  --goodbg:#e6f4e6; --warnbg:#fdf3dd; --critbg:#fbe9e9;
+  --display:"Archivo",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1319; --surface:#161d25; --sunk:#111821; --line:#27313c; --hair:#1e262f;
+  --txt:#e7edf3; --dim:#94a0ad; --muted:#6d7985;
+  --ext:#3987e5; --ret:#d95926;
+  --good:#3fbf3f; --warn:#e0a52a; --crit:#e26a6a;
+  --goodbg:#14261a; --warnbg:#2a2214; --critbg:#2b1818;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1319; --surface:#161d25; --sunk:#111821; --line:#27313c; --hair:#1e262f;
+  --txt:#e7edf3; --dim:#94a0ad; --muted:#6d7985;
+  --ext:#3987e5; --ret:#d95926;
+  --good:#3fbf3f; --warn:#e0a52a; --crit:#e26a6a;
+  --goodbg:#14261a; --warnbg:#2a2214; --critbg:#2b1818;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--body);font-size:15px;line-height:1.55;
+ padding-inline:clamp(16px,3.5vw,44px);padding-block:28px 64px}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:clamp(28px,4.4vw,40px);font-weight:700;letter-spacing:-.015em}
+h2{font-size:21px;font-weight:600;letter-spacing:-.005em}
+h3{font-size:15px;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* header */
+header{display:flex;flex-direction:column;gap:10px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+.meta b{color:var(--txt);font-weight:500}
+.live{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;color:var(--good)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+@media (prefers-reduced-motion:no-preference){.dot{animation:p 2.4s ease-in-out infinite}}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.35}}
+/* verdict */
+.verdict{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px 22px;
+ display:flex;flex-direction:column;gap:14px}
+.vhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:2px;background:var(--line);
+ border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.tile{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.tile .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-family:var(--display);font-size:25px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile .s{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+/* findings */
+.finds{display:flex;flex-direction:column;gap:10px}
+.find{display:grid;grid-template-columns:auto 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);
+ border-radius:6px;padding:14px 16px}
+.find.w{border-left:3px solid var(--warn)} .find.c{border-left:3px solid var(--crit)} .find.g{border-left:3px solid var(--good)}
+.badge{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;padding:3px 8px;border-radius:3px;
+ height:fit-content;white-space:nowrap;font-weight:500}
+.badge.w{background:var(--warnbg);color:var(--warn)} .badge.c{background:var(--critbg);color:var(--crit)}
+.badge.g{background:var(--goodbg);color:var(--good)}
+.find .body{display:flex;flex-direction:column;gap:5px}
+.find p{font-size:14px;color:var(--dim)}
+.find p strong{color:var(--txt);font-weight:600}
+/* charts */
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px 10px;
+ display:flex;flex-direction:column;gap:4px}
+.chead{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:11px;height:3px;border-radius:2px;flex:none}
+.note{font-size:13.5px;color:var(--dim)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.gl{stroke:var(--hair);stroke-width:1}
+.ax{stroke:var(--line);stroke-width:1}
+.tk{fill:var(--muted);font-family:var(--mono);font-size:10.5px}
+.dl{font-family:var(--mono);font-size:11px;font-weight:500}
+/* tables */
+.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+ text-align:right;font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 12px;border-bottom:1px solid var(--hair);text-align:right;font-family:var(--mono);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.pill{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:3px}
+.pill.p{background:var(--goodbg);color:var(--good)} .pill.f{background:var(--critbg);color:var(--crit)}
+.bad{color:var(--crit)}
+footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px;
+ display:flex;flex-direction:column;gap:5px}
+.tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:5px;
+ padding:7px 10px;font-family:var(--mono);font-size:11.5px;box-shadow:0 4px 14px rgba(0,0,0,.14);opacity:0;
+ transition:opacity .1s;z-index:9;color:var(--txt);white-space:nowrap}
+.act{display:flex;flex-direction:column;gap:30px;padding-top:26px;border-top:2px solid var(--line)}
+.act-head{display:flex;flex-direction:column;gap:8px}
+.live.stale{color:var(--crit)} .live.stale .dot{background:var(--crit);animation:none}
+.cmp td.n{font-family:var(--display);font-weight:600;font-size:14.5px}
+.jump{display:flex;gap:16px;font-family:var(--mono);font-size:12.5px} .jump a{color:var(--ext)}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Toro Rev3 · linear actuators · <span id="fixt">durability stand</span></span>
+  <h1>Actuator Endurance</h1>
+  <div class="meta">
+    <span>snapshot <b id="snap"></b></span>
+    <span>refreshes every 10 min</span>
+    <span class="jump" id="jump"></span>
+  </div>
+</header>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+  <h2>Side by side</h2>
+  <div class="tw"><table class="cmp"><thead><tr><th>Actuator</th><th>Status</th><th>Cycles</th><th>Hours</th><th>Rate</th>
+  <th>Lift J</th><th>Lower J</th><th>Net J / cycle</th><th>Lift s</th><th>Motor peak</th><th>Bus floor</th></tr></thead>
+  <tbody id="cmp"></tbody></table></div>
+</section>
+
+<div id="acts" style="display:flex;flex-direction:column;gap:30px"></div>
+
+<footer><span>Generated from the EM_CAN cycle logs on the bench laptop. Each drive's count starts at its restart row in tools/motor_epoch.txt.</span></footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<template id="act-tpl">
+<section class="act">
+  <div class="act-head">
+    <span class="eyebrow">CAN node <span class="k-node"></span> · <span class="k-csv"></span></span>
+    <h2 style="font-size:28px">Actuator <span class="k-node"></span></h2>
+    <div class="meta">
+      <span class="k-epoch"></span>
+      <span class="live k-live"><span class="dot"></span><span class="k-livetxt">still cycling at snapshot</span></span>
+    </div>
+  </div>
+  <section class="verdict"><div class="tiles k-tiles"></div></section>
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2>Trends <span class="k-runh"></span></h2>
+    <div class="grid2">
+      <div class="chart"><div class="chead"><h3>Extend energy per leg &middot; J</h3></div><div class="k-c_energy"></div></div>
+      <div class="chart"><div class="chead"><h3>Retract energy per leg &middot; J</h3></div><div class="k-c_energy2"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="chart"><div class="chead"><h3>Net energy per cycle &middot; J</h3>
+        <div class="legend"><span>lift + lower: friction and losses, the load's work cancels</span></div></div><div class="k-c_net"></div></div>
+      <div class="chart"><div class="chead"><h3>Unloaded travel current &middot; A</h3>
+        <div class="legend"><span><i class="sw" style="background:var(--ext)"></i>extend</span>
+        <span><i class="sw" style="background:var(--ret)"></i>retract</span></div></div><div class="k-c_unl"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="chart"><div class="chead"><h3>Peak phase current &middot; A</h3>
+        <div class="legend"><span><i class="sw" style="background:var(--ext)"></i>extend</span>
+        <span><i class="sw" style="background:var(--ret)"></i>retract</span></div></div><div class="k-c_cur"></div></div>
+      <div class="chart"><div class="chead"><h3>Temperature &middot; &deg;C</h3>
+        <div class="legend"><span><i class="sw" style="background:var(--ext)"></i>motor est</span>
+        <span><i class="sw" style="background:var(--ret)"></i>FET</span></div></div><div class="k-c_temp"></div></div>
+    </div>
+    <div class="chart"><div class="chead"><h3>Arrival time &middot; s</h3>
+      <div class="legend"><span><i class="sw" style="background:var(--ext)"></i>extend</span>
+      <span><i class="sw" style="background:var(--ret)"></i>retract</span></div></div><div class="k-c_time"></div></div>
+  </section>
+  <section class="k-driftsec" style="display:none;flex-direction:column;gap:12px">
+    <h2>Mechanism drift <span class="k-driftsub" style="font-family:var(--mono);font-size:13px;color:var(--muted);font-weight:400"></span></h2>
+    <div class="tiles k-drifttiles"></div>
+  </section>
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <h2>Sessions</h2>
+    <div class="tw"><table><thead><tr><th>Session</th><th>Cycles</th><th>Legs</th><th>Hours</th>
+    <th>Motor max</th><th>FET max</th><th>Phase max</th><th>Bus min</th></tr></thead><tbody class="k-sess"></tbody></table></div>
+    <p class="note k-older"></p>
+  </section>
+</section>
+</template>
+
+<script id="data" type="application/json">{"snapshot":"2026-12-08 16:54 local","staleMin":10,"actuators":[{"snapshot":"2026-12-08 16:54 local","recent":{"loadE":417.3,"freeE":-91.5,"netE":325.8,"loadT":0.93,"mins":60},"trendSession":13,"trendIsLatest":true,"epochSession":12,"fixture":"pull stand","restartLabel":"this run, from 2026-12-04 15:23","loadDir":"retract","freeDir":"extend","prior":{"cycles":6093,"legs":12318},"totals":{"legs":50209,"cycles":25018,"allCycles":31111,"sessions":13,"mainLegs":16590,"mainCycles":8276,"mainHrs":26.3,"ratePerMin":5.3,"energyMJ":3.41,"regenMJ":0.72},"main":{"motMax":89,"fetMax":43,"phMax":38.7,"vMin":113.2},"drift":{"energy":1.1,"legms":-0.9,"phase":0.3,"baseN":5048,"lateN":330},"sessions":[{"n":1,"legs":936,"cycles":468,"hrs":1.15,"motmax":81,"fetmax":45,"phmax":48.5,"vmin":109.8,"cur":false},{"n":2,"legs":316,"cycles":158,"hrs":0.39,"motmax":64,"fetmax":38,"phmax":48.7,"vmin":112.6,"cur":false},{"n":3,"legs":142,"cycles":71,"hrs":0.18,"motmax":54,"fetmax":36,"phmax":48.8,"vmin":112.7,"cur":false},{"n":4,"legs":4,"cycles":2,"hrs":0.02,"motmax":69,"fetmax":42,"phmax":48.5,"vmin":112.6,"cur":false},{"n":5,"legs":6906,"cycles":3439,"hrs":19.44,"motmax":96,"fetmax":44,"phmax":50.2,"vmin":109.9,"cur":false},{"n":6,"legs":2500,"cycles":1233,"hrs":3.07,"motmax":92,"fetmax":60,"phmax":50.2,"vmin":109.8,"cur":false},{"n":7,"legs":157,"cycles":78,"hrs":0.41,"motmax":61,"fetmax":32,"phmax":50.6,"vmin":112.6,"cur":false},{"n":8,"legs":45,"cycles":13,"hrs":0.8,"motmax":93,"fetmax":35,"phmax":48.4,"vmin":112.6,"cur":false},{"n":9,"legs":90,"cycles":42,"hrs":0.26,"motmax":54,"fetmax":33,"phmax":46.8,"vmin":112.8,"cur":false},{"n":10,"legs":227,"cycles":99,"hrs":0.71,"motmax":64,"fetmax":36,"phmax":47.8,"vmin":112.6,"cur":false},{"n":11,"legs":995,"cycles":490,"hrs":1.79,"motmax":87,"fetmax":39,"phmax":48.7,"vmin":112.9,"cur":false},{"n":12,"legs":33619,"cycles":16742,"hrs":66.3,"motmax":90,"fetmax":37,"phmax":50.0,"vmin":113.1,"cur":true},{"n":13,"legs":16590,"cycles":8276,"hrs":26.31,"motmax":89,"fetmax":43,"phmax":38.7,"vmin":113.2,"cur":true}],"trend":[{"h":0.0,"extPh":15.6,"retPh":37.5,"extE":-67.3,"retE":379.2,"extT":1.57,"retT":0.96,"netE":311.9,"extU":1.06,"retU":1.55,"fet":30,"mot":52,"vmin":113.4},{"h":0.66,"extPh":16.0,"retPh":37.6,"extE":-68.4,"retE":385.2,"extT":1.58,"retT":0.97,"netE":316.8,"extU":0.99,"retU":1.49,"fet":33,"mot":58,"vmin":113.3},{"h":1.32,"extPh":15.9,"retPh":37.6,"extE":-67.7,"retE":402.2,"extT":1.58,"retT":0.97,"netE":334.5,"extU":1.02,"retU":1.49,"fet":33,"mot":60,"vmin":113.4},{"h":1.97,"extPh":16.0,"retPh":37.6,"extE":-68.5,"retE":393.5,"extT":1.58,"retT":0.97,"netE":325.1,"extU":1.0,"retU":1.48,"fet":34,"mot":60,"vmin":113.3},{"h":2.63,"extPh":15.8,"retPh":37.6,"extE":-66.2,"retE":419.7,"extT":1.57,"retT":0.97,"netE":353.5,"extU":1.01,"retU":1.49,"fet":34,"mot":62,"vmin":113.4},{"h":3.29,"extPh":15.1,"retPh":36.6,"extE":-90.2,"retE":418.4,"extT":1.58,"retT":0.93,"netE":328.2,"extU":0.92,"retU":1.42,"fet":34,"mot":61,"vmin":113.2},{"h":3.95,"extPh":15.1,"retPh":36.6,"extE":-91.6,"retE":418.0,"extT":1.58,"retT":0.93,"netE":326.4,"extU":0.92,"retU":1.38,"fet":35,"mot":62,"vmin":113.3},{"h":4.6,"extPh":15.2,"retPh":36.6,"extE":-91.8,"retE":417.7,"extT":1.57,"retT":0.93,"netE":325.9,"extU":0.94,"retU":1.42,"fet":35,"mot":61,"vmin":113.3},{"h":5.26,"extPh":15.2,"retPh":36.7,"extE":-92.9,"retE":415.5,"extT":1.58,"retT":0.93,"netE":322.6,"extU":0.9,"retU":1.41,"fet":38,"mot":69,"vmin":113.2},{"h":6.0,"extPh":15.3,"retPh":36.6,"extE":-89.4,"retE":413.0,"extT":1.58,"retT":0.93,"netE":323.6,"extU":0.85,"retU":1.35,"fet":36,"mot":59,"vmin":113.3},{"h":6.58,"extPh":15.3,"retPh":36.5,"extE":-89.6,"retE":412.8,"extT":1.58,"retT":0.94,"netE":323.1,"extU":0.84,"retU":1.33,"fet":36,"mot":58,"vmin":113.3},{"h":7.24,"extPh":15.4,"retPh":36.5,"extE":-89.7,"retE":412.6,"extT":1.58,"retT":0.93,"netE":323.0,"extU":0.82,"retU":1.35,"fet":35,"mot":58,"vmin":113.3},{"h":7.89,"extPh":15.2,"retPh":36.5,"extE":-90.3,"retE":412.0,"extT":1.58,"retT":0.93,"netE":321.7,"extU":0.78,"retU":1.27,"fet":35,"mot":57,"vmin":113.3},{"h":8.55,"extPh":15.2,"retPh":36.5,"extE":-88.8,"retE":413.0,"extT":1.58,"retT":0.94,"netE":324.2,"extU":0.82,"retU":1.26,"fet":35,"mot":57,"vmin":113.2},{"h":9.21,"extPh":15.2,"retPh":36.6,"extE":-88.9,"retE":413.3,"extT":1.58,"retT":0.93,"netE":324.4,"extU":0.82,"retU":1.31,"fet":36,"mot":57,"vmin":113.3},{"h":9.87,"extPh":15.2,"retPh":36.6,"extE":-89.0,"retE":412.7,"extT":1.58,"retT":0.94,"netE":323.7,"extU":0.82,"retU":1.31,"fet":36,"mot":57,"vmin":113.3},{"h":10.52,"extPh":15.2,"retPh":36.5,"extE":-89.7,"retE":411.5,"extT":1.58,"retT":0.94,"netE":321.8,"extU":0.82,"retU":1.29,"fet":36,"mot":57,"vmin":113.3},{"h":11.18,"extPh":15.3,"retPh":36.6,"extE":-89.6,"retE":412.6,"extT":1.58,"retT":0.94,"netE":323.0,"extU":0.8,"retU":1.25,"fet":35,"mot":57,"vmin":113.3},{"h":11.84,"extPh":15.2,"retPh":36.5,"extE":-89.6,"retE":411.9,"extT":1.58,"retT":0.93,"netE":322.3,"extU":0.82,"retU":1.27,"fet":35,"mot":56,"vmin":113.3},{"h":12.5,"extPh":15.3,"retPh":36.5,"extE":-89.5,"retE":412.2,"extT":1.58,"retT":0.93,"netE":322.7,"extU":0.81,"retU":1.25,"fet":35,"mot":57,"vmin":113.3},{"h":13.16,"extPh":15.4,"retPh":36.5,"extE":-89.7,"retE":412.6,"extT":1.57,"retT":0.93,"netE":323.0,"extU":0.83,"retU":1.31,"fet":36,"mot":58,"vmin":113.3},{"h":13.81,"extPh":15.5,"retPh":36.5,"extE":-90.2,"retE":413.1,"extT":1.58,"retT":0.93,"netE":322.9,"extU":0.81,"retU":1.31,"fet":36,"mot":58,"vmin":113.3},{"h":14.47,"extPh":15.8,"retPh":36.5,"extE":-89.9,"retE":413.4,"extT":1.58,"retT":0.93,"netE":323.5,"extU":0.81,"retU":1.29,"fet":36,"mot":59,"vmin":113.3},{"h":15.13,"extPh":15.7,"retPh":36.5,"extE":-90.0,"retE":411.8,"extT":1.58,"retT":0.93,"netE":321.8,"extU":0.81,"retU":1.35,"fet":36,"mot":59,"vmin":113.3},{"h":15.79,"extPh":15.7,"retPh":36.5,"extE":-90.8,"retE":412.4,"extT":1.58,"retT":0.93,"netE":321.6,"extU":0.82,"retU":1.29,"fet":36,"mot":58,"vmin":113.3},{"h":16.44,"extPh":15.6,"retPh":36.6,"extE":-90.5,"retE":412.7,"extT":1.58,"retT":0.94,"netE":322.2,"extU":0.8,"retU":1.33,"fet":36,"mot":59,"vmin":113.3},{"h":17.1,"extPh":15.6,"retPh":36.5,"extE":-89.9,"retE":412.9,"extT":1.58,"retT":0.93,"netE":323.0,"extU":0.81,"retU":1.31,"fet":36,"mot":58,"vmin":113.3},{"h":17.76,"extPh":15.5,"retPh":36.7,"extE":-88.7,"retE":416.1,"extT":1.58,"retT":0.94,"netE":327.4,"extU":0.83,"retU":1.35,"fet":36,"mot":59,"vmin":113.3},{"h":18.42,"extPh":15.5,"retPh":36.8,"extE":-88.8,"retE":416.2,"extT":1.58,"retT":0.94,"netE":327.4,"extU":0.82,"retU":1.35,"fet":36,"mot":59,"vmin":113.3},{"h":19.08,"extPh":15.5,"retPh":36.8,"extE":-88.2,"retE":415.9,"extT":1.58,"retT":0.93,"netE":327.7,"extU":0.86,"retU":1.39,"fet":37,"mot":60,"vmin":113.3},{"h":19.73,"extPh":15.4,"retPh":36.8,"extE":-87.9,"retE":416.7,"extT":1.58,"retT":0.93,"netE":328.8,"extU":0.84,"retU":1.41,"fet":37,"mot":61,"vmin":113.3},{"h":20.39,"extPh":15.2,"retPh":36.8,"extE":-87.5,"retE":417.3,"extT":1.58,"retT":0.94,"netE":329.9,"extU":0.87,"retU":1.38,"fet":37,"mot":61,"vmin":113.3},{"h":21.05,"extPh":15.4,"retPh":36.5,"extE":-87.0,"retE":414.9,"extT":1.58,"retT":0.93,"netE":327.9,"extU":0.87,"retU":1.42,"fet":37,"mot":61,"vmin":113.3},{"h":21.71,"extPh":15.4,"retPh":36.5,"extE":-86.8,"retE":413.3,"extT":1.58,"retT":0.93,"netE":326.5,"extU":0.88,"retU":1.46,"fet":37,"mot":60,"vmin":113.3},{"h":22.57,"extPh":14.9,"retPh":36.6,"extE":-92.0,"retE":415.5,"extT":1.58,"retT":0.93,"netE":323.5,"extU":0.92,"retU":1.41,"fet":31,"mot":52,"vmin":113.4},{"h":23.02,"extPh":15.2,"retPh":36.6,"extE":-93.4,"retE":415.5,"extT":1.58,"retT":0.93,"netE":322.1,"extU":0.86,"retU":1.34,"fet":37,"mot":61,"vmin":113.3},{"h":23.68,"extPh":15.3,"retPh":36.7,"extE":-95.2,"retE":413.5,"extT":1.58,"retT":0.93,"netE":318.3,"extU":0.87,"retU":1.31,"fet":38,"mot":62,"vmin":113.3},{"h":24.34,"extPh":15.2,"retPh":36.7,"extE":-94.1,"retE":414.5,"extT":1.58,"retT":0.93,"netE":320.4,"extU":0.89,"retU":1.35,"fet":38,"mot":63,"vmin":113.3},{"h":25.0,"extPh":14.7,"retPh":36.9,"extE":-92.0,"retE":416.8,"extT":1.58,"retT":0.93,"netE":324.8,"extU":0.91,"retU":1.41,"fet":38,"mot":62,"vmin":113.3},{"h":25.65,"extPh":14.7,"retPh":36.8,"extE":-91.5,"retE":417.4,"extT":1.58,"retT":0.93,"netE":325.9,"extU":0.89,"retU":1.38,"fet":39,"mot":65,"vmin":113.2}],"node":"0x98","csv":"cycle_0x98.csv","agoMin":212.1,"stale":true},{"snapshot":"2026-12-08 16:54 local","recent":{"loadE":450.9,"freeE":-86.0,"netE":364.9,"loadT":0.95,"mins":60},"trendSession":10,"trendIsLatest":true,"epochSession":10,"fixture":"pull stand","restartLabel":"this run, from 2026-12-07 16:31","loadDir":"retract","freeDir":"extend","prior":{"cycles":5785,"legs":11698},"totals":{"legs":10671,"cycles":5334,"allCycles":11119,"sessions":10,"mainLegs":10671,"mainCycles":5334,"mainHrs":16.4,"ratePerMin":5.4,"energyMJ":2.46,"regenMJ":0.44},"main":{"motMax":85,"fetMax":46,"phMax":49.1,"vMin":111.9},"drift":{"energy":-2.3,"legms":0.1,"phase":0.0,"baseN":3187,"lateN":322},"sessions":[{"n":1,"legs":2178,"cycles":1086,"hrs":3.51,"motmax":90,"fetmax":51,"phmax":46.5,"vmin":109.6,"cur":false},{"n":2,"legs":2055,"cycles":1027,"hrs":2.32,"motmax":76,"fetmax":47,"phmax":47.3,"vmin":109.8,"cur":false},{"n":3,"legs":1741,"cycles":823,"hrs":16.56,"motmax":88,"fetmax":45,"phmax":48.9,"vmin":63.1,"cur":false},{"n":4,"legs":3027,"cycles":1507,"hrs":22.74,"motmax":85,"fetmax":52,"phmax":49.5,"vmin":109.1,"cur":false},{"n":5,"legs":253,"cycles":126,"hrs":0.91,"motmax":58,"fetmax":39,"phmax":48.0,"vmin":109.2,"cur":false},{"n":6,"legs":1458,"cycles":729,"hrs":3.46,"motmax":78,"fetmax":47,"phmax":48.0,"vmin":109.3,"cur":false},{"n":7,"legs":318,"cycles":159,"hrs":0.39,"motmax":69,"fetmax":43,"phmax":48.4,"vmin":111.9,"cur":false},{"n":8,"legs":314,"cycles":157,"hrs":0.79,"motmax":82,"fetmax":43,"phmax":47.7,"vmin":109.7,"cur":false},{"n":9,"legs":354,"cycles":171,"hrs":29.78,"motmax":65,"fetmax":45,"phmax":56.4,"vmin":109.6,"cur":false},{"n":10,"legs":10671,"cycles":5334,"hrs":16.37,"motmax":85,"fetmax":46,"phmax":49.1,"vmin":111.9,"cur":true}],"trend":[{"h":0.0,"extPh":15.7,"retPh":41.9,"extE":-74.1,"retE":471.9,"extT":1.57,"retT":0.94,"netE":397.8,"extU":2.39,"retU":3.12,"fet":37,"mot":59,"vmin":112.0},{"h":0.43,"extPh":15.8,"retPh":38.8,"extE":-74.7,"retE":466.0,"extT":1.57,"retT":0.95,"netE":391.4,"extU":2.22,"retU":3.07,"fet":39,"mot":61,"vmin":112.1},{"h":0.82,"extPh":15.8,"retPh":39.0,"extE":-77.7,"retE":470.1,"extT":1.57,"retT":0.95,"netE":392.4,"extU":2.17,"retU":3.02,"fet":41,"mot":69,"vmin":112.0},{"h":1.23,"extPh":15.9,"retPh":39.0,"extE":-77.9,"retE":465.1,"extT":1.57,"retT":0.95,"netE":387.2,"extU":2.14,"retU":2.99,"fet":43,"mot":71,"vmin":111.9},{"h":1.64,"extPh":15.9,"retPh":39.0,"extE":-79.3,"retE":466.6,"extT":1.57,"retT":0.95,"netE":387.3,"extU":2.08,"retU":2.95,"fet":43,"mot":73,"vmin":112.0},{"h":2.05,"extPh":16.0,"retPh":39.1,"extE":-78.4,"retE":468.6,"extT":1.57,"retT":0.95,"netE":390.2,"extU":2.1,"retU":2.99,"fet":43,"mot":73,"vmin":111.9},{"h":2.46,"extPh":16.0,"retPh":39.1,"extE":-80.6,"retE":466.9,"extT":1.57,"retT":0.95,"netE":386.2,"extU":2.0,"retU":2.79,"fet":43,"mot":73,"vmin":112.0},{"h":2.87,"extPh":15.9,"retPh":39.0,"extE":-81.2,"retE":468.7,"extT":1.57,"retT":0.95,"netE":387.5,"extU":1.98,"retU":2.7,"fet":44,"mot":75,"vmin":112.0},{"h":3.28,"extPh":16.0,"retPh":39.1,"extE":-79.9,"retE":472.8,"extT":1.57,"retT":0.95,"netE":392.9,"extU":1.95,"retU":2.65,"fet":44,"mot":75,"vmin":112.0},{"h":3.69,"extPh":15.9,"retPh":39.2,"extE":-78.8,"retE":471.1,"extT":1.57,"retT":0.95,"netE":392.3,"extU":1.93,"retU":2.64,"fet":44,"mot":75,"vmin":112.0},{"h":4.09,"extPh":15.9,"retPh":39.2,"extE":-81.2,"retE":469.1,"extT":1.57,"retT":0.95,"netE":387.9,"extU":1.81,"retU":2.57,"fet":44,"mot":75,"vmin":111.9},{"h":4.5,"extPh":15.8,"retPh":39.2,"extE":-80.5,"retE":471.4,"extT":1.57,"retT":0.96,"netE":390.9,"extU":1.76,"retU":2.53,"fet":44,"mot":74,"vmin":111.9},{"h":4.91,"extPh":15.7,"retPh":39.2,"extE":-79.6,"retE":470.6,"extT":1.57,"retT":0.95,"netE":391.0,"extU":1.74,"retU":2.52,"fet":44,"mot":74,"vmin":111.9},{"h":5.32,"extPh":15.7,"retPh":39.2,"extE":-80.2,"retE":470.2,"extT":1.57,"retT":0.96,"netE":390.0,"extU":1.73,"retU":2.49,"fet":44,"mot":73,"vmin":111.9},{"h":5.73,"extPh":16.1,"retPh":38.8,"extE":-85.1,"retE":446.9,"extT":1.57,"retT":0.95,"netE":361.8,"extU":1.66,"retU":2.39,"fet":44,"mot":73,"vmin":112.0},{"h":6.14,"extPh":16.2,"retPh":38.8,"extE":-84.2,"retE":448.0,"extT":1.57,"retT":0.95,"netE":363.8,"extU":1.62,"retU":2.32,"fet":43,"mot":72,"vmin":112.0},{"h":6.55,"extPh":16.2,"retPh":38.8,"extE":-86.0,"retE":447.6,"extT":1.57,"retT":0.95,"netE":361.6,"extU":1.61,"retU":2.26,"fet":44,"mot":72,"vmin":112.0},{"h":6.96,"extPh":16.1,"retPh":38.9,"extE":-84.2,"retE":449.6,"extT":1.57,"retT":0.95,"netE":365.4,"extU":1.61,"retU":2.25,"fet":44,"mot":73,"vmin":112.0},{"h":7.37,"extPh":16.1,"retPh":39.0,"extE":-85.2,"retE":454.7,"extT":1.57,"retT":0.95,"netE":369.5,"extU":1.58,"retU":2.2,"fet":44,"mot":74,"vmin":112.0},{"h":7.78,"extPh":16.1,"retPh":38.9,"extE":-85.0,"retE":452.2,"extT":1.57,"retT":0.95,"netE":367.1,"extU":1.56,"retU":2.23,"fet":44,"mot":74,"vmin":112.0},{"h":8.19,"extPh":16.1,"retPh":38.9,"extE":-85.0,"retE":450.9,"extT":1.57,"retT":0.95,"netE":365.9,"extU":1.58,"retU":2.24,"fet":44,"mot":75,"vmin":112.0},{"h":8.6,"extPh":16.1,"retPh":38.9,"extE":-83.9,"retE":454.0,"extT":1.57,"retT":0.95,"netE":370.1,"extU":1.59,"retU":2.22,"fet":45,"mot":75,"vmin":112.0},{"h":9.01,"extPh":16.1,"retPh":39.0,"extE":-85.0,"retE":452.5,"extT":1.57,"retT":0.95,"netE":367.6,"extU":1.54,"retU":2.2,"fet":45,"mot":75,"vmin":112.0},{"h":9.42,"extPh":16.0,"retPh":38.9,"extE":-85.1,"retE":452.2,"extT":1.57,"retT":0.95,"netE":367.1,"extU":1.5,"retU":2.17,"fet":45,"mot":75,"vmin":112.0},{"h":9.83,"extPh":16.1,"retPh":38.9,"extE":-86.4,"retE":451.7,"extT":1.57,"retT":0.95,"netE":365.3,"extU":1.48,"retU":2.14,"fet":44,"mot":75,"vmin":112.0},{"h":10.23,"extPh":16.0,"retPh":39.0,"extE":-85.2,"retE":455.5,"extT":1.58,"retT":0.95,"netE":370.3,"extU":1.48,"retU":2.13,"fet":45,"mot":76,"vmin":112.0},{"h":10.64,"extPh":15.9,"retPh":39.1,"extE":-84.1,"retE":458.6,"extT":1.57,"retT":0.95,"netE":374.5,"extU":1.46,"retU":2.14,"fet":45,"mot":76,"vmin":111.9},{"h":11.05,"extPh":16.0,"retPh":39.0,"extE":-84.4,"retE":454.6,"extT":1.57,"retT":0.95,"netE":370.2,"extU":1.46,"retU":2.12,"fet":45,"mot":76,"vmin":111.9},{"h":11.46,"extPh":15.9,"retPh":39.0,"extE":-84.5,"retE":459.0,"extT":1.57,"retT":0.95,"netE":374.4,"extU":1.47,"retU":2.14,"fet":45,"mot":77,"vmin":112.0},{"h":11.87,"extPh":15.8,"retPh":39.0,"extE":-82.8,"retE":459.3,"extT":1.57,"retT":0.95,"netE":376.5,"extU":1.49,"retU":2.13,"fet":45,"mot":76,"vmin":112.0},{"h":12.28,"extPh":15.8,"retPh":39.0,"extE":-83.7,"retE":461.0,"extT":1.57,"retT":0.95,"netE":377.3,"extU":1.42,"retU":2.08,"fet":45,"mot":76,"vmin":112.0},{"h":12.69,"extPh":15.9,"retPh":39.1,"extE":-84.5,"retE":459.4,"extT":1.57,"retT":0.95,"netE":374.9,"extU":1.42,"retU":2.07,"fet":45,"mot":77,"vmin":112.0},{"h":13.1,"extPh":15.7,"retPh":39.1,"extE":-83.1,"retE":464.2,"extT":1.57,"retT":0.95,"netE":381.1,"extU":1.38,"retU":2.06,"fet":44,"mot":75,"vmin":112.0},{"h":13.51,"extPh":15.8,"retPh":39.1,"extE":-83.9,"retE":467.6,"extT":1.57,"retT":0.96,"netE":383.7,"extU":1.37,"retU":2.07,"fet":44,"mot":75,"vmin":112.0},{"h":13.92,"extPh":15.8,"retPh":39.1,"extE":-83.5,"retE":468.2,"extT":1.57,"retT":0.96,"netE":384.8,"extU":1.39,"retU":2.07,"fet":44,"mot":75,"vmin":111.9},{"h":14.33,"extPh":15.9,"retPh":39.2,"extE":-83.3,"retE":465.5,"extT":1.57,"retT":0.95,"netE":382.2,"extU":1.4,"retU":2.07,"fet":44,"mot":76,"vmin":111.9},{"h":14.74,"extPh":15.8,"retPh":39.2,"extE":-82.6,"retE":464.4,"extT":1.57,"retT":0.96,"netE":381.8,"extU":1.38,"retU":2.06,"fet":44,"mot":75,"vmin":112.0},{"h":15.15,"extPh":15.8,"retPh":39.1,"extE":-83.5,"retE":464.1,"extT":1.57,"retT":0.96,"netE":380.6,"extU":1.35,"retU":2.02,"fet":44,"mot":76,"vmin":112.0},{"h":15.56,"extPh":15.8,"retPh":39.0,"extE":-85.2,"retE":457.7,"extT":1.57,"retT":0.95,"netE":372.4,"extU":1.26,"retU":1.88,"fet":44,"mot":76,"vmin":112.0},{"h":15.97,"extPh":16.0,"retPh":38.9,"extE":-87.3,"retE":444.6,"extT":1.57,"retT":0.95,"netE":357.3,"extU":1.25,"retU":1.8,"fet":44,"mot":75,"vmin":112.0}],"node":"0x9A","csv":"cycle_0x9A.csv","agoMin":480.1,"stale":true}]}</script>
+<script>
+const ALL=JSON.parse(document.getElementById('data').textContent);
+const $=(s)=>document.querySelector(s);
+const fmt=(n)=>n.toLocaleString('en-US');
+const esc=(v)=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#snap').textContent=ALL.snapshot;
+if(ALL.actuators[0]&&ALL.actuators[0].fixture){$('#fixt').textContent=ALL.actuators[0].fixture;}
+$('#jump').innerHTML=ALL.actuators.map(D=>`<a href="#act-${esc(D.node)}">${esc(D.node)}</a>`).join('');
+
+/* ---- side by side ---- */
+const dash=(v,u)=>v==null?'–':v+(u||'');
+$('#cmp').innerHTML=ALL.actuators.map(D=>{
+  const r=D.recent||{};
+  const st=D.stale?`<span class="bad">stopped ${D.agoMin} min ago</span>`:`<span style="color:var(--good)">cycling</span>`;
+  return `<tr><td class="n">${esc(D.node)}</td><td>${st}</td><td>${fmt(D.totals.cycles)}</td><td>${D.totals.mainHrs}</td>
+   <td>${D.totals.ratePerMin}/min</td><td>${dash(r.loadE)}</td><td>${dash(r.freeE)}</td><td><b>${dash(r.netE)}</b></td>
+   <td>${dash(r.loadT)}</td><td class="${D.main.motMax>=80?'bad':''}">${D.main.motMax} °C</td><td>${D.main.vMin} V</td></tr>`;}).join('');
+
+/* ---- chart engine: one y-scale, real ticks, hover crosshair ---- */
+const tip=$('#tip');
+function nice(lo,hi){const s=(hi-lo)||1,p=Math.pow(10,Math.floor(Math.log10(s/4)));
+ let st=p; [1,2,2.5,5,10].some(m=>{if(p*m>=s/5.5){st=p*m;return true}});
+ return {lo:Math.floor(lo/st)*st, hi:Math.ceil(hi/st)*st, st};}
+function chart(el,pts,series,ylab,fmtv){
+ if(!pts.length){el.innerHTML='<p class="note" style="padding:24px 0">Not enough legs yet.</p>';return;}
+ const W=640,H=200,L=52,R=56,T=12,B=26;
+ let vals=[]; series.forEach(s=>pts.forEach(p=>{if(p[s.k]!=null)vals.push(p[s.k])}));
+ let {lo,hi,st}=nice(Math.min(...vals),Math.max(...vals));
+ const xs=pts.map(p=>p.h), x0=Math.min(...xs), x1=Math.max(...xs);
+ const X=v=>L+(v-x0)/((x1-x0)||1)*(W-L-R), Y=v=>T+(1-(v-lo)/((hi-lo)||1))*(H-T-B);
+ let g='';
+ for(let v=lo;v<=hi+1e-9;v+=st){const y=Y(v);
+  g+=`<line class="gl" x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}"/>`
+   +`<text class="tk" x="${L-8}" y="${(y+3.5).toFixed(1)}" text-anchor="end">${fmtv(v)}</text>`;}
+ const span=x1-x0, hstep=span<=2?0.5:span<=6?1:span<=24?4:span<=72?12:24;
+ for(let h=Math.ceil(x0/hstep)*hstep;h<=x1+1e-9;h+=hstep){const x=X(h);
+  g+=`<text class="tk" x="${x.toFixed(1)}" y="${H-B+18}" text-anchor="middle">${+h.toFixed(1)}h</text>`;}
+ g+=`<line class="ax" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/>`;
+ const ends=series.map(s=>{const lp=pts.filter(p=>p[s.k]!=null).slice(-1)[0];
+                           return lp?{s,lp,y:Y(lp[s.k])}:null}).filter(Boolean);
+ ends.sort((a,b)=>a.y-b.y);
+ for(let i=1;i<ends.length;i++){
+   const gap=ends[i].y-ends[i-1].y;
+   if(gap<12){const push=(12-gap)/2; ends[i-1].y-=push; ends[i].y+=push;}
+ }
+ for(const e of ends){ if(e.y<T+6) e.y=T+6; if(e.y>H-B-2) e.y=H-B-2; }
+ series.forEach(s=>{
+  const d=pts.filter(p=>p[s.k]!=null).map((p,i)=>`${i?'L':'M'}${X(p.h).toFixed(1)},${Y(p[s.k]).toFixed(1)}`).join('');
+  g+=`<path d="${d}" fill="none" stroke="var(--${s.c})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const lp=pts.filter(p=>p[s.k]!=null).slice(-1)[0];
+  if(lp) g+=`<circle cx="${X(lp.h).toFixed(1)}" cy="${Y(lp[s.k]).toFixed(1)}" r="3.5" fill="var(--${s.c})" stroke="var(--surface)" stroke-width="2"/>`;});
+ for(const e of ends)
+  g+=`<text class="dl" x="${W-R+8}" y="${(e.y+4).toFixed(1)}" fill="var(--${e.s.c})">${e.s.n}</text>`;
+ g+=`<line class="ch" x1="0" y1="${T}" x2="0" y2="${H-B}" stroke="var(--muted)" stroke-width="1" opacity="0"/>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ylab} against run hours">${g}</svg>`;
+ const svg=el.querySelector('svg'), ch=svg.querySelector('.ch');
+ svg.addEventListener('pointermove',ev=>{
+  const r=svg.getBoundingClientRect(), vx=(ev.clientX-r.left)/r.width*W;
+  let best=pts[0],bd=1e9; pts.forEach(p=>{const d=Math.abs(X(p.h)-vx); if(d<bd){bd=d;best=p}});
+  ch.setAttribute('x1',X(best.h).toFixed(1)); ch.setAttribute('x2',X(best.h).toFixed(1)); ch.setAttribute('opacity','.5');
+  tip.innerHTML=`h${best.h.toFixed(1)}  `+series.map(s=>`<span style="color:var(--${s.c})">${s.n} ${fmtv(best[s.k])}</span>`).join(' · ');
+  tip.style.opacity='1'; tip.style.left=Math.min(ev.clientX+14,innerWidth-190)+'px'; tip.style.top=(ev.clientY-38)+'px';});
+ svg.addEventListener('pointerleave',()=>{tip.style.opacity='0';ch.setAttribute('opacity','0')});
+}
+const i0=v=>Math.round(v)+'', i1=v=>v.toFixed(1), i2=v=>v.toFixed(2);
+
+/* ---- one section per actuator ---- */
+function render(D){
+ const root=document.getElementById('act-tpl').content.firstElementChild.cloneNode(true);
+ root.id='act-'+D.node;
+ const q=(c)=>root.querySelector('.k-'+c);
+ root.querySelectorAll('.k-node').forEach(e=>e.textContent=D.node);
+ q('csv').textContent='logs/'+D.csv;
+ if(D.prior&&D.prior.cycles){q('epoch').innerHTML='count restarted: <b>'+esc(D.restartLabel||'new motor')+'</b>';}
+ const live=q('live');
+ if(D.stale){live.classList.add('stale');q('livetxt').textContent='no new leg for '+D.agoMin+' min - stopped?';}
+ else if(!D.trendIsLatest){live.style.color='var(--warn)';live.querySelector('.dot').style.background='var(--warn)';q('livetxt').textContent='latest run restarted (run '+D.totals.sessions+', short)';}
+ const tiles=[
+  ['cycles, this run',fmt(D.totals.cycles),(D.prior&&D.prior.cycles?'before restart: '+fmt(D.prior.cycles):'all '+D.totals.sessions+' sessions')],
+  ['charted run',fmt(D.totals.mainCycles),'run '+D.trendSession+' · '+D.totals.mainHrs+' h'],
+  ['rate',D.totals.ratePerMin+'/min','≈'+Math.round(D.totals.ratePerMin*60)+' per hour'],
+  ['work done',D.totals.energyMJ+' MJ','+'+D.totals.regenMJ+' MJ regenerated'],
+  ['motor peak',D.main.motMax+' °C','limit 80 warn / 100 trip'],
+  ['bus floor',D.main.vMin+' V','from 113 V nominal']];
+ q('tiles').innerHTML=tiles.map(([k,v,s])=>
+  `<div class="tile"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join('');
+ q('runh').textContent='across run '+D.trendSession+' · '+D.totals.mainHrs+' h'+(D.trendIsLatest?'':' (ended; the live run is too short to trend yet)');
+ document.getElementById('acts').appendChild(root);
+ const t=D.trend;
+ chart(q('c_energy'),t,[{k:'extE',c:'ext',n:'extend'}],'J',i0);
+ chart(q('c_energy2'),t,[{k:'retE',c:'ret',n:'retract'}],'J',i0);
+ chart(q('c_net'),t.filter(p=>p.netE!=null),[{k:'netE',c:'ext',n:'net'}],'J',i0);
+ { const tu=t.filter(p=>p.extU!=null&&p.retU!=null);
+   if(tu.length) chart(q('c_unl'),tu,[{k:'extU',c:'ext',n:'ext'},{k:'retU',c:'ret',n:'ret'}],'A',i2);
+   else q('c_unl').innerHTML='<p class="note" style="padding:24px 0">This log has no unloaded-travel column yet.</p>'; }
+ chart(q('c_cur'),t,[{k:'extPh',c:'ext',n:'ext'},{k:'retPh',c:'ret',n:'ret'}],'A',i1);
+ chart(q('c_temp'),t,[{k:'mot',c:'ext',n:'motor'},{k:'fet',c:'ret',n:'FET'}],'°C',i0);
+ chart(q('c_time'),t,[{k:'extT',c:'ext',n:'ext'},{k:'retT',c:'ret',n:'ret'}],'s',i2);
+ if(D.drift){
+  const d=D.drift, sec=q('driftsec');
+  sec.style.display='flex';
+  q('driftsub').textContent='final hour vs the run\u2019s own baseline';
+  const sign=v=>(v>0?'+':'')+v.toFixed(1)+' %';
+  const hot=(d.energy>=8||d.legms>=8);
+  q('drifttiles').innerHTML=[
+    ['energy / leg',sign(d.energy),'per '+(D.loadDir||'extend')+' (loaded) stroke'],
+    ['arrival time',sign(d.legms),'same speed command'],
+    ['peak current',sign(d.phase),'torque barely moved'],
+  ].map(([k,v,s2],i)=>`<div class="tile"><span class="k">${k}</span>`+
+    `<span class="v" style="color:${hot&&i<2?'var(--crit)':'var(--txt)'}">${v}</span>`+
+    `<span class="s">${s2}</span></div>`).join('');
+ }
+ // Only this run's sessions: the logs also hold earlier motors' lives.
+ const cur=D.sessions.filter(s=>s.cur), old=D.sessions.length-cur.length;
+ q('sess').innerHTML=cur.map(s=>`<tr><td>${s.n}${s.n===D.trendSession?' · charted':''}</td>
+  <td>${fmt(s.cycles)}</td><td>${fmt(s.legs)}</td><td>${s.hrs}</td>
+  <td class="${s.motmax>=80?'bad':''}">${s.motmax} °C</td><td>${s.fetmax} °C</td>
+  <td class="${s.phmax>=45?'bad':''}">${s.phmax} A</td><td>${s.vmin} V</td></tr>`).join('');
+ if(old) q('older').textContent=old+' earlier session'+(old>1?'s':'')+' in this log (before the restart) not shown.';
+}
+ALL.actuators.forEach(render);
+</script>
